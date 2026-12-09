@@ -2,6 +2,15 @@
 
 All notable changes to **Context & Speed** (`context-telemetry`) are documented in this file.
 
+## v0.8.0 (2026-12-09)
+
+- **Antigravity IDE / VS Code Sidebar Extension (`.vsix`)**:
+  - Added `ide-extension/` (`antigravity-context-telemetry-ide`) with a zero-dependency `sidecar_sdk` loopback HTTP shim (`sidecar-sdk-shim.mjs`) sharing `sidecars/telemetry_pane` directly.
+  - Added workspace-aware sticky conversation switcher (`#ct-ide-session-bar`) with auto-follow for newly started conversations, live IDE theme sync, persistent UI preferences (`ide-ui-prefs.json`), and pure-Node `.vsix` packaging (`ide-extension/build-vsix.mjs`).
+- **One-Click IDE Installation & CI Release Pipeline**:
+  - Upgraded `install.ps1` (`-Target auto|app|ide|all`, `AGY_INSTALL_TARGET`) and `install.sh` (`--target`) to auto-discover Antigravity IDE from User/Machine `PATH` and Windows uninstall registry entries, deduplicate `.cmd` wrappers, and fall back cleanly to direct `~/.antigravity-ide/extensions` registration.
+  - Added `.github/workflows/release.yml` to run syntax checks, `ls-rpc.test.mjs`, build `.vsix`, and publish GitHub Releases with both Desktop `.zip` and IDE `.vsix` assets.
+
 ## v0.7.0 (2026-12-08)
 
 - **Built-in Online Auto/Manual Updater (`updater.mjs`)**:

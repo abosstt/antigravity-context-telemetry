@@ -1,7 +1,7 @@
 {
   "name": "context-telemetry",
   "displayName": "Context & Speed",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "license": "MIT",
   "repository": "abosstt/antigravity-context-telemetry",
   "description": "Monitor conversation context usage, step speed, real-time agent/API/MCP error root-cause diagnostics, and session files.",

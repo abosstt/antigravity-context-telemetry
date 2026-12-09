@@ -1,0 +1,107 @@
+{
+  "name": "antigravity-context-telemetry-ide",
+  "displayName": "Antigravity Context & Speed",
+  "description": "Real-time conversation context usage, step speed, agent/API/MCP diagnostics, and session files sidebar for Antigravity IDE / VS Code.",
+  "version": "0.8.0",
+  "publisher": "abosstt",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abosstt/antigravity-context-telemetry.git"
+  },
+  "homepage": "https://github.com/abosstt/antigravity-context-telemetry#readme",
+  "bugs": {
+    "url": "https://github.com/abosstt/antigravity-context-telemetry/issues"
+  },
+  "icon": "media/logo.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "antigravity",
+    "context",
+    "telemetry",
+    "speed",
+    "ai"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:antigravityContextTelemetry.view",
+    "onCommand:antigravityContextTelemetry.refresh",
+    "onCommand:antigravityContextTelemetry.openInBrowser",
+    "onCommand:antigravityContextTelemetry.restartServer"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "antigravity-context-telemetry",
+          "title": "Context & Speed",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "antigravity-context-telemetry": [
+        {
+          "type": "webview",
+          "id": "antigravityContextTelemetry.view",
+          "name": "Context & Speed"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "antigravityContextTelemetry.refresh",
+        "title": "Refresh Context & Speed",
+        "category": "Context & Speed",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "antigravityContextTelemetry.openInBrowser",
+        "title": "Open in Browser",
+        "category": "Context & Speed",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "antigravityContextTelemetry.restartServer",
+        "title": "Restart Local Server",
+        "category": "Context & Speed",
+        "icon": "$(debug-restart)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "antigravityContextTelemetry.refresh",
+          "when": "view == antigravityContextTelemetry.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "antigravityContextTelemetry.openInBrowser",
+          "when": "view == antigravityContextTelemetry.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "antigravityContextTelemetry.restartServer",
+          "when": "view == antigravityContextTelemetry.view",
+          "group": "secondary@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Antigravity Context & Speed",
+      "properties": {
+        "antigravityContextTelemetry.nodePath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to a Node.js >= 22 executable used by Context & Speed when Node is not on your IDE PATH."
+        }
+      }
+    }
+  }
+}

@@ -5,3 +5,5 @@ Thumbs.db
 .env
 scratch/
 tmp/
+dist/
+*.vsix

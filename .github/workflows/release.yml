@@ -1,0 +1,89 @@
+name: CI and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Syntax check ESM & frontend scripts
+        run: |
+          node --check hooks/telemetry-hook.mjs
+          node --check sidecars/telemetry_pane/error-diagnostics.mjs
+          node --check sidecars/telemetry_pane/file-tools.mjs
+          node --check sidecars/telemetry_pane/ls-rpc.mjs
+          node --check sidecars/telemetry_pane/ls-rpc.test.mjs
+          node --check sidecars/telemetry_pane/main.mjs
+          node --check sidecars/telemetry_pane/runtime-tools.mjs
+          node --check sidecars/telemetry_pane/telemetry-core.mjs
+          node --check sidecars/telemetry_pane/updater.mjs
+          node --check sidecars/telemetry_pane/app.js
+          node --check ide-extension/extension.js
+          node --check ide-extension/sidecar-sdk-shim.mjs
+          node --check ide-extension/build-vsix.mjs
+
+      - name: Run unit tests
+        run: node --test sidecars/telemetry_pane/ls-rpc.test.mjs
+
+      - name: Build IDE VSIX package
+        run: node ide-extension/build-vsix.mjs
+
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Build IDE VSIX and package release archive
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node ide-extension/build-vsix.mjs
+          VSIX_FILE="$(ls dist/context-telemetry-ide-*.vsix | head -n 1)"
+          PKG="context-telemetry-${TAG}.zip"
+          zip -r "${PKG}" \
+            plugin.json \
+            hooks.json \
+            hooks/ \
+            assets/ \
+            sidecars/ \
+            ide-extension/ \
+            install.ps1 \
+            install.sh \
+            README.md \
+            README.zh-CN.md \
+            CHANGELOG.md \
+            LICENSE
+          echo "PKG_NAME=${PKG}" >> "${GITHUB_ENV}"
+          echo "VSIX_NAME=${VSIX_FILE}" >> "${GITHUB_ENV}"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "${TAG}" "${PKG_NAME}" "${VSIX_NAME}" \
+            --title "Context & Speed ${TAG}" \
+            --generate-notes
